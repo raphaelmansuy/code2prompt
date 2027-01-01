@@ -1,6 +1,6 @@
 import pytest
 from click.testing import CliRunner
-from code2prompt.main import create_markdown_file
+from code2prompt.main import cli
 from code2prompt.utils.analyzer import analyze_codebase, format_flat_output, get_extension_list
 from pathlib import Path
 import tempfile
@@ -46,7 +46,7 @@ def test_get_extension_list():
 
 def test_analyze_command_flat(temp_codebase):
     runner = CliRunner()
-    result = runner.invoke(create_markdown_file, ['--analyze', '-p', temp_codebase])
+    result = runner.invoke(cli, ['analyze', '-p', temp_codebase])
     assert result.exit_code == 0
     assert ".py: 2 files" in result.output
     assert ".js: 1 file" in result.output
@@ -56,7 +56,7 @@ def test_analyze_command_flat(temp_codebase):
 
 #def test_analyze_command_tree(temp_codebase):
 #    runner = CliRunner()
-#    result = runner.invoke(create_markdown_file, ['--analyze', '-p', temp_codebase, '--format', 'tree'])
+#    result = runner.invoke(cli, ['analyze', '-p', temp_codebase, '--format', 'tree'])
 #    assert result.exit_code == 0
 #    assert "└── .py" in result.output
 #    assert "└── .js" in result.output
@@ -69,7 +69,7 @@ def test_analyze_command_flat(temp_codebase):
 #    runner = CliRunner()
 #    with tempfile.TemporaryDirectory() as second_codebase:
 #        Path(second_codebase, "file5.java").touch()
-#        result = runner.invoke(create_markdown_file, ['--analyze', '-p', temp_codebase, '-p', second_codebase])
+#        result = runner.invoke(cli, ['analyze', '-p', temp_codebase, '-p', second_codebase])
 #        assert result.exit_code == 0
 #        assert ".py: 2 files" in result.output
 #        assert ".js: 1 file" in result.output
@@ -81,12 +81,12 @@ def test_analyze_command_flat(temp_codebase):
 def test_analyze_command_empty_directory():
     runner = CliRunner()
     with tempfile.TemporaryDirectory() as empty_dir:
-        result = runner.invoke(create_markdown_file, ['--analyze', '-p', empty_dir])
+        result = runner.invoke(cli, ['analyze', '-p', empty_dir])
         assert result.exit_code == 0
         assert "No files found" in result.output or result.output.strip() == ""
 
 def test_analyze_command_nonexistent_directory():
     runner = CliRunner()
-    result = runner.invoke(create_markdown_file, ['--analyze', '-p', '/nonexistent/directory'])
+    result = runner.invoke(cli, ['analyze', '-p', '/nonexistent/directory'])
     assert result.exit_code != 0
     assert "Error" in result.output or "does not exist" in result.output

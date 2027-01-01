@@ -1,4 +1,4 @@
-from code2prompt.comment_stripper import strip_shell_style_comments
+from code2prompt.comment_stripper.shell_style import strip_shell_style_comments
 from tests.normalize_whitespace_1 import normalize_whitespace
 
 
