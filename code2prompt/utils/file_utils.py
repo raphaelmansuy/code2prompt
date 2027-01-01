@@ -121,7 +121,8 @@ def should_process_file(
         file_path,
         config.filter,
         config.exclude,
-        config.case_sensitive
+        config.case_sensitive,
+        root_path=root_path,
     ):
         logger.debug(f"Skipping {file_path}: File does not meet filter criteria.")
         return False

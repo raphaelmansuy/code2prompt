@@ -15,7 +15,8 @@ def count_tokens(text: str, encoding: str) -> int:
     """
     try:
         encoder = tiktoken.get_encoding(encoding)
-        return len(encoder.encode(text))
+        # Source files can contain literal markers such as <|endoftext|>.
+        return len(encoder.encode_ordinary(text))
     except Exception as e:
         click.echo(f"Error counting tokens: {str(e)}", err=True)
         return 0

@@ -1,3 +1,5 @@
+import sys
+
 import pytest
 from pathlib import Path
 import tempfile
@@ -35,9 +37,10 @@ def test_update_existing_templates(temp_dir, mock_package_templates):
 
 def test_permission_error(temp_dir, mock_package_templates):
     dest_dir = temp_dir / "dest"
-    dest_dir.mkdir(mode=0o555)  # Read-only directory
-    with pytest.raises(PermissionError):
-        create_templates_directory(mock_package_templates, dest_dir)
+    # Directory mode bits alone cannot deny writes on Windows or as root.
+    with patch("os.access", return_value=False):
+        with pytest.raises(PermissionError, match="No write permission"):
+            create_templates_directory(mock_package_templates, dest_dir)
 
 def test_non_existent_source(temp_dir):
     with pytest.raises(FileNotFoundError):
@@ -96,10 +99,20 @@ def test_large_number_of_templates(temp_dir):
 
 
 def test_special_characters(temp_dir, mock_package_templates):
-    (mock_package_templates / "special!@#$%^&*.j2").write_text("Special content")
+    # A literal * is not a valid filename character on Windows.
+    name = "special!@#$%^&().j2" if sys.platform == "win32" else "special!@#$%^&*.j2"
+    (mock_package_templates / name).write_text("Special content")
     create_templates_directory(mock_package_templates, temp_dir / "dest")
-    assert (temp_dir / "dest" / "special!@#$%^&*.j2").exists()
-    assert (temp_dir / "dest" / "special!@#$%^&*.j2").read_text() == "Special content"
+    assert (temp_dir / "dest" / name).exists()
+    assert (temp_dir / "dest" / name).read_text() == "Special content"
+
+
+def test_failed_replace_cleans_up_temp_file(temp_dir, mock_package_templates):
+    dest = temp_dir / "dest"
+    with patch("os.replace", side_effect=PermissionError("destination locked")):
+        with pytest.raises(PermissionError, match="destination locked"):
+            create_templates_directory(mock_package_templates, dest)
+    assert not list(dest.iterdir())
 
 @patch('shutil.disk_usage')
 def test_insufficient_disk_space(mock_disk_usage, temp_dir, mock_package_templates):

@@ -1,4 +1,4 @@
-from code2prompt.comment_stripper import strip_sql_style_comments
+from code2prompt.comment_stripper.sql_style import strip_sql_style_comments
 from tests.normalize_whitespace_1 import normalize_whitespace
 
 

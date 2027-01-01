@@ -1,4 +1,4 @@
-from code2prompt.main import create_markdown_file
+from code2prompt.main import cli
 
 
 from click.testing import CliRunner
@@ -19,7 +19,7 @@ def test_create_markdown_with_exclude():
 
         exclude_option = "**/ignore_me.py"
         output_file = temp_dir_path / "output_with_exclude.md"
-        result = runner.invoke(create_markdown_file, ['-p', temp_dir, '-o', str(output_file), '-e', exclude_option])
+        result = runner.invoke(cli, ['-p', temp_dir, '-o', str(output_file), '-e', exclude_option])
 
         assert result.exit_code == 0
         assert output_file.exists()

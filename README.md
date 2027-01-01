@@ -166,6 +166,7 @@ code2prompt --path /path/to/src --path /path/to/lib --syntax-map "inc:bash,custo
 | `--no-codeblock` | | Disable wrapping code inside markdown code blocks |
 | `--template` | `-t` | Path to a Jinja2 template file for custom prompt generation |
 | `--tokens` | | Display the token count of the generated prompt |
+| `--add-timestamp` | | Prepend the UTC generation time to the prompt (off by default) |
 | `--encoding` | | Specify the tokenizer encoding to use (default: "cl100k_base") |
 | `--create-templates` | | Create a templates directory with example templates |
 | `--version` | `-v` | Show the version and exit |
@@ -174,6 +175,10 @@ code2prompt --path /path/to/src --path /path/to/lib --syntax-map "inc:bash,custo
 | `--syntax-map` | | Pair custom file extensions with specific syntax highlighting (e.g., "inc:bash,customext:python,ext2:javascript") |
 
 ## Command Parameters
+
+### `--add-timestamp`
+
+Run `code2prompt --path . --filter "*.js" --add-timestamp --output prompt.md` to record when the prompt was generated. The first line looks like `Generated at 2025-10-05T02:03:04.123Z`. The timestamp is part of the saved or printed text, clipboard copy and token count, including when you use a template. Leave it off for templates that require a specific first line. You can also enable it with `"add_timestamp": true` in the JSON configuration.
 
 ### `--filter` or `-f` and `--exclude` or `-e`
 
@@ -193,7 +198,9 @@ or
 #### Description:
 - Both options accept a comma-separated list of patterns.
 - Patterns can include wildcards (`*`) and directory indicators (`**`).
-- Case-sensitive by default (use `--case-sensitive` flag to change this behavior).
+- Matching ignores case by default. Use `--case-sensitive` to match the exact case.
+- A pattern without a slash matches file names at any depth, including dotfiles. For example, `.gitignore` and `**/.gitignore` both match the root file and nested copies.
+- Relative paths such as `tests/*` start at each directory selected with `--path`.
 - `--exclude` patterns take precedence over `--filter` patterns.
 
 #### Examples:
@@ -210,7 +217,7 @@ or
 
 3. Include specific file types in the src directory:
    ```
-   --filter "src/**.{js,ts}"
+   --filter "src/*.js,src/*.ts"
    ```
 
 4. Exclude multiple file types and a specific directory:
@@ -376,7 +383,7 @@ jobs:
 
 Tokens are the basic units of text that language models process. They can be words, parts of words, or even punctuation marks. Different tokenizer encodings split text into tokens in various ways. Code2Prompt supports multiple token types through its `--encoding` option, with "cl100k_base" as the default. This encoding, used by models like GPT-3.5 and GPT-4, is adept at handling code and technical content. Other common encodings include "p50k_base" (used by earlier GPT-3 models) and "r50k_base" (used by models like CodeX).
 
-To count tokens in your generated prompt, use the `--tokens` flag:
+Use `--tokens` to count the generated prompt. Token markers in source code such as `<|endoftext|>` are counted as ordinary text. In the `--price` table, the first count is the generated input and the second is the requested output allowance (`--output-tokens`).
 
 ```bash
 code2prompt --path /your/project --tokens
@@ -568,7 +575,7 @@ This mode enhances the usability of Code2Prompt, making it easier to manage file
 
 ## Configuration File
 
-Code2Prompt supports a `.code2promptrc` configuration file in JSON format for setting default options. Place this file in your project or home directory.
+Pass the path to a JSON configuration file with `--config`, for example `code2prompt --config .code2promptrc --path .`. To omit the configuration file from the output, include its actual file name in `exclude`.
 
 Example `.code2promptrc`:
 
@@ -578,7 +585,7 @@ Example `.code2promptrc`:
   "line_number": true,
   "encoding": "cl100k_base",
   "filter": "*.py,*.js",
-  "exclude": "tests/*,docs/*"
+  "exclude": "tests/*,docs/*,.gitignore,.code2promptrc"
 }
 ```
 

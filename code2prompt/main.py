@@ -12,6 +12,11 @@ from code2prompt.core.file_path_retriever import retrieve_file_paths
 from code2prompt.version import VERSION
 
 
+timestamp_option = click.option(
+    "--add-timestamp", is_flag=True, help="Prepend the UTC generation time to the prompt."
+)
+
+
 @click.group(invoke_without_command=True)
 @click.version_option(
     VERSION, "-v", "--version", message="code2prompt version %(version)s"
@@ -81,6 +86,7 @@ from code2prompt.version import VERSION
 @click.option(
     "--tokens", is_flag=True, help="Display the token count of the generated prompt."
 )
+@timestamp_option
 @click.option(
     "--encoding",
     type=click.Choice(["cl100k_base", "p50k_base", "p50k_edit", "r50k_base"]),
@@ -133,6 +139,8 @@ def cli(ctx, config, path, **generate_options):
 
     if ctx.invoked_subcommand is None:
         ctx.invoke(generate, path=path, **generate_options)
+    elif generate_options.get("add_timestamp"):
+        ctx.obj["config"].add_timestamp = True
 
 
 @cli.command()
@@ -146,6 +154,7 @@ def cli(ctx, config, path, **generate_options):
 @click.option(
     "--output", "-o", type=click.Path(), help="Name of the output Markdown file."
 )
+@timestamp_option
 @click.pass_context
 def generate(ctx, **options):
     """Generate markdown from code files"""

@@ -2,8 +2,9 @@
 This module contains utility functions for filtering files based on include and exclude patterns.
 """
 
+from fnmatch import fnmatchcase
 from pathlib import Path
-from fnmatch import fnmatch
+from typing import Optional
 
 
 def is_filtered(
@@ -11,6 +12,7 @@ def is_filtered(
     include_pattern: str = "",
     exclude_pattern: str = "",
     case_sensitive: bool = False,
+    root_path: Optional[Path] = None,
 ) -> bool:
     """
     Determine if a file should be filtered based on include and exclude patterns.
@@ -20,50 +22,40 @@ def is_filtered(
     - include_pattern (str): Comma-separated list of patterns to include files
     - exclude_pattern (str): Comma-separated list of patterns to exclude files
     - case_sensitive (bool): Whether to perform case-sensitive pattern matching
+    - root_path (Path): Base directory for relative path patterns
 
     Returns:
     - bool: True if the file should be included, False if it should be filtered out
     """
 
-    def match_pattern(path: str, pattern: str) -> bool:
-        if "**" in pattern:
-            parts = pattern.split("**")
-            return any(fnmatch(path, f"*{p}*") for p in parts if p)
-        return fnmatch(path, pattern)
+    def normalize(value: str) -> str:
+        return value if case_sensitive else value.lower()
 
-    def match_patterns(path: str, patterns: list) -> bool:
-        return any(match_pattern(path, pattern) for pattern in patterns)
+    file_path = Path(file_path)
+    relative_path = (
+        file_path.relative_to(root_path) if root_path is not None else file_path
+    )
+    path = normalize(relative_path.as_posix())
+    name = normalize(file_path.name)
 
-    # Convert file_path to string
-    file_path_str = str(file_path)
+    def matches(pattern: str) -> bool:
+        pattern = normalize(pattern.replace("\\", "/"))
+        if "/" not in pattern:
+            return fnmatchcase(name, pattern)
+        if Path(pattern).is_absolute():
+            return fnmatchcase(normalize(file_path.as_posix()), pattern)
+        # A leading **/ also matches files directly in the selected folder.
+        if pattern.startswith("**/") and fnmatchcase(path, pattern[3:]):
+            return True
+        return fnmatchcase(path, pattern)
 
-    # Handle case sensitivity
-    if not case_sensitive:
-        file_path_str = file_path_str.lower()
+    def prepare_patterns(patterns):
+        if isinstance(patterns, str):
+            patterns = patterns.split(",")
+        return [str(p).strip() for p in patterns or () if str(p).strip()]
 
-    # Prepare patterns
-    def prepare_patterns(pattern):
-        if isinstance(pattern, str):
-            return [p.strip().lower() for p in pattern.split(",") if p.strip()]
-        elif isinstance(pattern, (list, tuple)):
-            return [str(p).strip().lower() for p in pattern if str(p).strip()]
-        else:
-            return []
-
-    include_patterns = prepare_patterns(include_pattern)
-    exclude_patterns = prepare_patterns(exclude_pattern)
-
-    # If no patterns are specified, include the file
-    if not include_patterns and not exclude_patterns:
-        return True
-
-    # Check exclude patterns first (they take precedence)
-    if match_patterns(file_path_str, exclude_patterns):
-        return False  # Exclude dotfiles and other specified patterns
-
-    # If include patterns are specified, the file must match at least one
-    if include_patterns:
-        return match_patterns(file_path_str, include_patterns)
-
-    # If we reach here, there were no include patterns and the file wasn't excluded
-    return True
+    # Exclusions take precedence over the include list.
+    if any(matches(p) for p in prepare_patterns(exclude_pattern)):
+        return False
+    includes = prepare_patterns(include_pattern)
+    return not includes or any(matches(p) for p in includes)

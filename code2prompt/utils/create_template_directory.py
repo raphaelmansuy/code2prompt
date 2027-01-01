@@ -73,8 +73,14 @@ def create_templates_directory(package_templates_dir: Path, templates_dir: Path,
                     if not dry_run:
                         # Use a temporary file to ensure atomic write
                         with tempfile.NamedTemporaryFile(dir=templates_dir, delete=False) as tmp_file:
-                            shutil.copy2(template_file, tmp_file.name)
-                            os.replace(tmp_file.name, dest_file)
+                            temp_path = Path(tmp_file.name)
+                        # Windows cannot replace the file while its handle is open.
+                        try:
+                            shutil.copy2(template_file, temp_path)
+                            os.replace(temp_path, dest_file)
+                        except OSError:
+                            temp_path.unlink(missing_ok=True)
+                            raise
                         copied_files.append(dest_file)
                     logger.info(f"Template {'would be' if dry_run else 'was'} copied: {template_file.name}")
                 except (PermissionError, IOError) as e:
