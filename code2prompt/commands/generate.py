@@ -56,7 +56,12 @@ class GenerateCommand(BaseCommand):
         token_count = count_tokens(content, self.config.encoding)
         model = self.config.model
         provider = self.config.provider
-        display_price_table(token_count, provider, model, self.config.output_tokens)
+        display_price_table(
+            token_count=token_count,
+            output_tokens=self.config.output_tokens,
+            provider=provider,
+            model=model,
+        )
         log_token_count(token_count)
 
         

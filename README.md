@@ -378,7 +378,7 @@ jobs:
 
 Tokens are the basic units of text that language models process. They can be words, parts of words, or even punctuation marks. Different tokenizer encodings split text into tokens in various ways. Code2Prompt supports multiple token types through its `--encoding` option, with "cl100k_base" as the default. This encoding, used by models like GPT-3.5 and GPT-4, is adept at handling code and technical content. Other common encodings include "p50k_base" (used by earlier GPT-3 models) and "r50k_base" (used by models like CodeX).
 
-To count tokens in your generated prompt, use the `--tokens` flag:
+Use `--tokens` to count the generated prompt. Token markers in source code such as `<|endoftext|>` are counted as ordinary text. In the `--price` table, the first count is the generated input and the second is the requested output allowance (`--output-tokens`).
 
 ```bash
 code2prompt --path /your/project --tokens
