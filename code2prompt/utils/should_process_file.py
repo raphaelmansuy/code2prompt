@@ -45,6 +45,7 @@ def should_process_file(
         include_pattern=filter_patterns,
         exclude_pattern=exclude_patterns,
         case_sensitive=case_sensitive,
+        root_path=root_path,
     ):
         logger.debug(
             "Skipping %s: File does not meet filter criteria.", file_path
