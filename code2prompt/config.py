@@ -23,6 +23,7 @@ class Configuration(BaseModel):
     no_codeblock: bool = Field(False, description="Disable wrapping code inside markdown code blocks.")
     template: Optional[Path] = Field(None, description="Path to a Jinja2 template file for custom prompt generation.")
     tokens: bool = Field(False, description="Display the token count of the generated prompt.")
+    add_timestamp: bool = Field(False, description="Prepend a UTC generation timestamp.")
     encoding: str = Field("cl100k_base", description="Specify the tokenizer encoding to use.")
     create_templates: bool = Field(False, description="Create a templates directory with example templates.")
     log_level: str = Field("INFO", description="Set the logging level.")

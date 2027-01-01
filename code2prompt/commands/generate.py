@@ -3,6 +3,7 @@ This module contains the GenerateCommand class, which is responsible for generat
 markdown content from code files based on the provided configuration.
 """
 
+from datetime import datetime, timezone
 from typing import List, Dict, Any
 from code2prompt.core.process_files import process_files
 from code2prompt.core.generate_content import generate_content
@@ -21,6 +22,9 @@ class GenerateCommand(BaseCommand):
         self.logger.info("Generating markdown...")
         file_paths = self._process_files(syntax_map=self.config.syntax_map)  # Pass syntax_map here
         content = self._generate_content(file_paths)
+        if self.config.add_timestamp:
+            stamp = datetime.now(timezone.utc).isoformat(timespec="milliseconds")
+            content = f"Generated at {stamp.replace('+00:00', 'Z')}\n\n{content}"
         self._write_output(content)
 
         if self.config.price:
@@ -45,7 +49,7 @@ class GenerateCommand(BaseCommand):
 
     def _generate_content(self, files_data: List[Dict[str, Any]]) -> str:
         """Generate content from processed files data."""
-        return generate_content(files_data, self.config.dict())
+        return generate_content(files_data, self.config.model_dump())
 
     def _write_output(self, content: str) -> None:
         """Write the generated content to output."""

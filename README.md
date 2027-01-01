@@ -166,6 +166,7 @@ code2prompt --path /path/to/src --path /path/to/lib --syntax-map "inc:bash,custo
 | `--no-codeblock` | | Disable wrapping code inside markdown code blocks |
 | `--template` | `-t` | Path to a Jinja2 template file for custom prompt generation |
 | `--tokens` | | Display the token count of the generated prompt |
+| `--add-timestamp` | | Prepend the UTC generation time to the prompt (off by default) |
 | `--encoding` | | Specify the tokenizer encoding to use (default: "cl100k_base") |
 | `--create-templates` | | Create a templates directory with example templates |
 | `--version` | `-v` | Show the version and exit |
@@ -174,6 +175,10 @@ code2prompt --path /path/to/src --path /path/to/lib --syntax-map "inc:bash,custo
 | `--syntax-map` | | Pair custom file extensions with specific syntax highlighting (e.g., "inc:bash,customext:python,ext2:javascript") |
 
 ## Command Parameters
+
+### `--add-timestamp`
+
+Run `code2prompt --path . --filter "*.js" --add-timestamp --output prompt.md` to record when the prompt was generated. The first line looks like `Generated at 2025-10-05T02:03:04.123Z`. The timestamp is part of the saved or printed text, clipboard copy and token count, including when you use a template. Leave it off for templates that require a specific first line. You can also enable it with `"add_timestamp": true` in the JSON configuration.
 
 ### `--filter` or `-f` and `--exclude` or `-e`
 
